@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Result Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2334;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #e8eaf0;
+    --muted: #8b90a0;
+    --accent: #4f8ef7;
+    --accent2: #7c5cf5;
+    --green: #22d3a5;
+    --red: #f25c5c;
+    --amber: #f5a623;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px; min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 0;
+    position: fixed; top: 0; left: 0; height: 100vh;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 10px;
+  }
+  .logo-text { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--text); text-transform: uppercase; }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nav { padding: 12px 10px; flex: 1; }
+  .nav-section { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; padding: 8px 10px 4px; margin-top: 8px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted);
+    transition: all 0.18s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .nav-item.active { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 10px; border-top: 1px solid var(--border);
+  }
+  .user-chip {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface2);
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #4f8ef7, #7c5cf5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-role { font-size: 11px; color: var(--muted); }
+
+  /* ── MAIN ── */
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(15,17,23,0.85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px; display: flex; align-items: center; gap: 16px;
+  }
+  .topbar-title { font-size: 17px; font-weight: 700; flex: 1; }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; transition: all 0.18s; font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3d7bf5; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.07); }
+  .btn-danger { background: rgba(242,92,92,0.15); color: var(--red); border: 1px solid rgba(242,92,92,0.3); }
+  .btn-danger:hover { background: rgba(242,92,92,0.25); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-success { background: rgba(34,211,165,0.12); color: var(--green); border: 1px solid rgba(34,211,165,0.3); }
+
+  /* ── CONTENT ── */
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.purple::before { background: var(--accent2); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-icon { font-size: 22px; margin-bottom: 12px; }
+  .stat-val { font-size: 28px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; letter-spacing: 0.04em; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-title { font-size: 15px; font-weight: 700; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .table-toolbar {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .search-input {
+    flex: 1; max-width: 300px;
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    font-size: 13px; color: var(--text); font-family: inherit;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  select.filter-sel {
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    font-size: 13px; color: var(--text); font-family: inherit;
+    outline: none; cursor: pointer;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 11px 16px; text-align: left; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 13px 16px; font-size: 13.5px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .badge-pass { background: rgba(34,211,165,0.12); color: var(--green); }
+  .badge-fail { background: rgba(242,92,92,0.12); color: var(--red); }
+  .badge-distinction { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .badge-first { background: rgba(124,92,245,0.12); color: var(--accent2); }
+  .badge-second { background: rgba(245,166,35,0.12); color: var(--amber); }
+  .badge-pending { background: rgba(139,144,160,0.12); color: var(--muted); }
+
+  /* ── GRADE CIRCLE ── */
+  .grade-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    font-size: 13px; font-weight: 800; font-family: 'DM Mono', monospace;
+  }
+  .grade-O { background: rgba(34,211,165,0.15); color: var(--green); border: 1.5px solid rgba(34,211,165,0.4); }
+  .grade-A { background: rgba(79,142,247,0.15); color: var(--accent); border: 1.5px solid rgba(79,142,247,0.4); }
+  .grade-B { background: rgba(124,92,245,0.15); color: var(--accent2); border: 1.5px solid rgba(124,92,245,0.4); }
+  .grade-C { background: rgba(245,166,35,0.15); color: var(--amber); border: 1.5px solid rgba(245,166,35,0.4); }
+  .grade-D { background: rgba(242,92,92,0.15); color: var(--red); border: 1.5px solid rgba(242,92,92,0.4); }
+  .grade-F { background: rgba(242,92,92,0.2); color: var(--red); border: 1.5px solid rgba(242,92,92,0.5); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6); z-index: 200;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 28px; width: 520px; max-width: 95vw;
+    box-shadow: var(--card-shadow);
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+  .close-btn:hover { color: var(--text); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  .form-control {
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 9px 14px;
+    font-size: 13.5px; color: var(--text); font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-control:focus { border-color: var(--accent); }
+  .form-control::placeholder { color: var(--muted); }
+
+  .marks-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .marks-item { display: flex; flex-direction: column; gap: 4px; }
+  .marks-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .marks-input {
+    background: var(--bg); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 7px 10px;
+    font-size: 14px; font-weight: 700; font-family: 'DM Mono', monospace;
+    color: var(--text); text-align: center; outline: none; width: 100%;
+    transition: border-color 0.15s;
+  }
+  .marks-input:focus { border-color: var(--accent); }
+
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+  /* ── RESULT VIEW ── */
+  .result-search-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; text-align: center; max-width: 480px; margin: 0 auto 24px;
+  }
+  .result-search-box h2 { font-size: 18px; margin-bottom: 6px; }
+  .result-search-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .result-search-row { display: flex; gap: 10px; }
+  .result-search-row .form-control { flex: 1; }
+
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; max-width: 680px; margin: 0 auto;
+    display: none;
+  }
+  .result-card.show { display: block; }
+  .result-header { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+  .result-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .result-name { font-size: 20px; font-weight: 700; }
+  .result-meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .result-summary {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px;
+  }
+  .result-stat {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 14px 16px; text-align: center;
+  }
+  .result-stat-val { font-size: 22px; font-weight: 700; font-family: 'DM Mono',monospace; }
+  .result-stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .subject-table th, .subject-table td { padding: 10px 14px; }
+  .pct-bar-wrap { width: 100%; background: var(--bg); border-radius: 20px; height: 6px; margin-top: 4px; }
+  .pct-bar { height: 6px; border-radius: 20px; background: var(--accent); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 999;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 12px 20px;
+    font-size: 13.5px; font-weight: 500; display: none;
+    align-items: center; gap: 10px; box-shadow: var(--card-shadow);
+  }
+  .toast.show { display: flex; }
+  .toast.success { border-left: 3px solid var(--green); }
+  .toast.error { border-left: 3px solid var(--red); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── LOGIN ── */
+  #loginView {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .login-card {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 40px; width: 380px; text-align: center;
+    box-shadow: var(--card-shadow);
+  }
+  .login-logo {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 20px;
+  }
+  .login-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .login-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .login-tabs { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 20px; }
+  .login-tab { flex: 1; padding: 8px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; background: none; color: var(--muted); font-family: inherit; transition: all 0.15s; }
+  .login-tab.active { background: var(--accent); color: #fff; }
+  .login-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .login-form label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .login-btn { width: 100%; padding: 11px; font-size: 14px; font-weight: 700; border-radius: var(--radius-sm); background: var(--accent); color: #fff; border: none; cursor: pointer; font-family: inherit; margin-top: 4px; transition: background 0.15s; }
+  .login-btn:hover { background: #3d7bf5; }
+  .login-hint { font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .sidebar { width: 200px; min-width: 200px; }
+    .main { margin-left: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="login-logo">🎓</div>
+    <div class="login-title">Result Portal</div>
+    <div class="login-sub">Student Result Management System</div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchRole('admin')">Admin</button>
+      <button class="login-tab" onclick="switchRole('student')">Student</button>
+    </div>
+    <div class="login-form" id="loginForm">
+      <div>
+        <label>Username</label>
+        <input class="form-control" id="loginUser" placeholder="admin" style="margin-top:5px;width:100%"/>
+      </div>
+      <div>
+        <label>Password</label>
+        <input class="form-control" id="loginPass" type="password" placeholder="••••••••" style="margin-top:5px;width:100%"/>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div class="login-hint" id="loginHint">Admin: admin / admin123 &nbsp;|&nbsp; Student: any roll no. / student123</div>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div class="layout" id="appShell" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">Result Portal</div>
+      <div class="logo-sub">Management System</div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="sideAvatar">AD</div>
+        <div>
+          <div class="user-name" id="sideName">Admin</div>
+          <div class="user-role" id="sideRole">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()" style="width:100%;margin-top:10px;justify-content:center;">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="addStudentBtn" onclick="openAddStudent()" style="display:none">+ Add Student</button>
+        <button class="btn btn-primary btn-sm" id="addResultBtn" onclick="openAddResult()" style="display:none">+ Add Result</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="view active" id="v-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-val" id="ds-students">0</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-val" id="ds-pass">0</div>
+            <div class="stat-label">Passed</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon">❌</div>
+            <div class="stat-val" id="ds-fail">0</div>
+            <div class="stat-label">Failed</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">📊</div>
+            <div class="stat-val" id="ds-avg">0%</div>
+            <div class="stat-label">Class Average</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recent Results</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Roll No.</th><th>Name</th><th>Branch</th><th>Percentage</th><th>Grade</th><th>Status</th></tr></thead>
+            <tbody id="dashTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── STUDENTS ── -->
+      <div class="view" id="v-students">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍  Search students..." oninput="renderStudents()" id="stuSearch"/>
+            <select class="filter-sel" onchange="renderStudents()" id="stuBranch">
+              <option value="">All Branches</option>
+              <option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>EE</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Roll No.</th><th>Name</th><th>Branch</th><th>Semester</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody id="stuTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RESULTS ── -->
+      <div class="view" id="v-results">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <input class="search-input" placeholder="🔍  Search by name or roll no..." oninput="renderResults()" id="resSearch"/>
+            <select class="filter-sel" onchange="renderResults()" id="resSem">
+              <option value="">All Semesters</option>
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+              <option>5</option><option>6</option><option>7</option><option>8</option>
+            </select>
+            <select class="filter-sel" onchange="renderResults()" id="resStatus">
+              <option value="">All Status</option>
+              <option>Pass</option><option>Fail</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>Roll No.</th><th>Student</th><th>Sem.</th><th>Percentage</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="resTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CHECK RESULT (Student & Admin) ── -->
+      <div class="view" id="v-check">
+        <div class="result-search-box">
+          <h2>🔎 Check Result</h2>
+          <p>Enter your Roll Number to view your result</p>
+          <div class="result-search-row">
+            <input class="form-control" id="checkRoll" placeholder="e.g. CSE2201" />
+            <button class="btn btn-primary" onclick="checkResult()">Search</button>
+          </div>
+        </div>
+        <div class="result-card" id="resultCard">
+          <div class="result-header">
+            <div class="result-avatar" id="rc-avatar">SK</div>
+            <div>
+              <div class="result-name" id="rc-name">–</div>
+              <div class="result-meta" id="rc-meta">–</div>
+            </div>
+            <div style="margin-left:auto">
+              <span class="badge" id="rc-status">–</span>
+            </div>
+          </div>
+          <div class="result-summary">
+            <div class="result-stat"><div class="result-stat-val" id="rc-total">–</div><div class="result-stat-label">Total Marks</div></div>
+            <div class="result-stat"><div class="result-stat-val" id="rc-pct">–</div><div class="result-stat-label">Percentage</div></div>
+            <div class="result-stat"><div class="result-stat-val" id="rc-grade">–</div><div class="result-stat-label">Grade</div></div>
+            <div class="result-stat"><div class="result-stat-val" id="rc-div">–</div><div class="result-stat-label">Division</div></div>
+          </div>
+          <table class="subject-table" style="width:100%">
+            <thead style="background:var(--surface2)">
+              <tr>
+                <th style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Subject</th>
+                <th style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Marks</th>
+                <th style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Max</th>
+                <th style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">%</th>
+                <th style="padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Bar</th>
+              </tr>
+            </thead>
+            <tbody id="rc-subjects"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add Student -->
+<div class="modal-backdrop" id="modalStudent">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Student</div>
+      <button class="close-btn" onclick="closeModal('modalStudent')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>ROLL NUMBER</label>
+        <input class="form-control" id="stu-roll" placeholder="CSE2201"/>
+      </div>
+      <div class="form-group">
+        <label>FULL NAME</label>
+        <input class="form-control" id="stu-name" placeholder="Student Name"/>
+      </div>
+      <div class="form-group">
+        <label>BRANCH</label>
+        <select class="form-control" id="stu-branch">
+          <option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>EE</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>SEMESTER</label>
+        <select class="form-control" id="stu-sem">
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>EMAIL</label>
+        <input class="form-control" id="stu-email" placeholder="student@college.edu" type="email"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalStudent')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Result -->
+<div class="modal-backdrop" id="modalResult">
+  <div class="modal" style="width:580px">
+    <div class="modal-header">
+      <div class="modal-title" id="modalResultTitle">Add Result</div>
+      <button class="close-btn" onclick="closeModal('modalResult')">✕</button>
+    </div>
+    <div class="form-grid" style="margin-bottom:18px">
+      <div class="form-group">
+        <label>ROLL NUMBER</label>
+        <input class="form-control" id="res-roll" placeholder="CSE2201" oninput="autoFillStudent()"/>
+      </div>
+      <div class="form-group">
+        <label>STUDENT NAME</label>
+        <input class="form-control" id="res-name" placeholder="Auto-filled" readonly style="opacity:.7"/>
+      </div>
+      <div class="form-group">
+        <label>SEMESTER</label>
+        <select class="form-control" id="res-sem">
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ACADEMIC YEAR</label>
+        <input class="form-control" id="res-year" placeholder="2024-25"/>
+      </div>
+    </div>
+    <label style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;display:block;margin-bottom:10px">SUBJECT MARKS (out of 100)</label>
+    <div class="marks-grid" id="marksGrid"></div>
+    <div id="calcPreview" style="margin-top:16px;padding:14px;background:var(--surface2);border-radius:var(--radius-sm);font-size:13px;display:none">
+      <span style="color:var(--muted)">Total: </span><strong id="prev-total">–</strong>
+      &nbsp;&nbsp;<span style="color:var(--muted)">Percentage: </span><strong id="prev-pct">–</strong>
+      &nbsp;&nbsp;<span style="color:var(--muted)">Grade: </span><strong id="prev-grade">–</strong>
+      &nbsp;&nbsp;<span style="color:var(--muted)">Status: </span><strong id="prev-status">–</strong>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalResult')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveResult()">Save Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA STORE
+// ══════════════════════════════════════════════
+const SUBJECTS = ['Mathematics','Physics','Chemistry','English','Programming','Data Structures'];
+
+let students = [
+  {roll:'CSE2201', name:'Aarav Sharma',    branch:'CSE', sem:'4', email:'aarav@college.edu'},
+  {roll:'CSE2202', name:'Priya Singh',     branch:'CSE', sem:'4', email:'priya@college.edu'},
+  {roll:'CSE2203', name:'Rohan Verma',     branch:'CSE', sem:'4', email:'rohan@college.edu'},
+  {roll:'ECE2101', name:'Sneha Patel',     branch:'ECE', sem:'3', email:'sneha@college.edu'},
+  {roll:'ECE2102', name:'Kiran Yadav',     branch:'ECE', sem:'3', email:'kiran@college.edu'},
+  {roll:'ME2101',  name:'Amit Jha',        branch:'ME',  sem:'5', email:'amit@college.edu'},
+];
+
+let results = [
+  {roll:'CSE2201', sem:'4', year:'2024-25', marks:[88,76,91,82,95,78]},
+  {roll:'CSE2202', sem:'4', year:'2024-25', marks:[72,68,74,80,85,71]},
+  {roll:'CSE2203', sem:'4', year:'2024-25', marks:[55,48,61,70,58,52]},
+  {roll:'ECE2101', sem:'3', year:'2024-25', marks:[91,88,94,87,90,93]},
+  {roll:'ECE2102', sem:'3', year:'2024-25', marks:[35,42,38,55,30,45]},
+  {roll:'ME2101',  sem:'5', year:'2024-25', marks:[78,82,75,88,80,77]},
+];
+
+let currentUser = null; // {role, roll}
+let loginRole = 'admin';
+let editingResultRoll = null;
+
+// ══════════════════════════════════════════════
+//  GRADE / CALC
+// ══════════════════════════════════════════════
+function calcResult(marks) {
+  const total = marks.reduce((a,b)=>a+b,0);
+  const max = marks.length * 100;
+  const pct = (total/max*100).toFixed(2);
+  let grade, division, status;
+  if (pct >= 90)      { grade='O'; division='Distinction'; }
+  else if (pct >= 75) { grade='A'; division='First Division'; }
+  else if (pct >= 60) { grade='B'; division='Second Division'; }
+  else if (pct >= 50) { grade='C'; division='Pass'; }
+  else if (pct >= 40) { grade='D'; division='Pass'; }
+  else                 { grade='F'; division='Fail'; }
+  status = (pct >= 40 && !marks.some(m=>m<20)) ? 'Pass' : 'Fail';
+  return {total, max, pct, grade, division, status};
+}
+
+function gradeBadgeClass(g) {
+  return {O:'badge-distinction',A:'badge-first',B:'badge-second',C:'badge-pass',D:'badge-pass',F:'badge-fail'}[g]||'badge-pending';
+}
+function divBadgeClass(s) {
+  return s==='Pass'||s==='Distinction'||s==='First Division'||s==='Second Division'?'badge-pass':'badge-fail';
+}
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function switchRole(r) {
+  loginRole = r;
+  document.querySelectorAll('.login-tab').forEach((t,i)=>{
+    t.classList.toggle('active', (i===0&&r==='admin')||(i===1&&r==='student'));
+  });
+  document.getElementById('loginHint').textContent =
+    r==='admin' ? 'Username: admin | Password: admin123' : 'Roll No. as username | Password: student123';
+  document.getElementById('loginUser').placeholder = r==='admin'?'admin':'Roll No. e.g. CSE2201';
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (loginRole==='admin') {
+    if (u==='admin' && p==='admin123') {
+      currentUser = {role:'admin'};
+      initApp();
+    } else showToast('Invalid credentials!','error');
+  } else {
+    const stu = students.find(s=>s.roll.toLowerCase()===u.toLowerCase());
+    if (stu && p==='student123') {
+      currentUser = {role:'student', roll:stu.roll, data:stu};
+      initApp();
+    } else showToast('Invalid roll number or password!','error');
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('loginView').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ══════════════════════════════════════════════
+//  INIT APP
+// ══════════════════════════════════════════════
+function initApp() {
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('appShell').style.display='flex';
+
+  const isAdmin = currentUser.role==='admin';
+  const stu = isAdmin?null:currentUser.data;
+
+  document.getElementById('sideName').textContent = isAdmin?'Admin':stu.name;
+  document.getElementById('sideRole').textContent = isAdmin?'Administrator':'Student — '+stu.branch;
+  document.getElementById('sideAvatar').textContent = isAdmin?'AD':(stu.name.split(' ').map(w=>w[0]).join('').slice(0,2));
+  document.getElementById('addStudentBtn').style.display = isAdmin?'':'none';
+  document.getElementById('addResultBtn').style.display  = isAdmin?'':'none';
+
+  const adminNavs = [
+    {id:'dashboard', icon:'📊', label:'Dashboard'},
+    {id:'students',  icon:'👨‍🎓', label:'Students', badge:()=>students.length},
+    {id:'results',   icon:'📋', label:'All Results', badge:()=>results.length},
+    {id:'check',     icon:'🔍', label:'Check Result'},
+  ];
+  const studentNavs = [
+    {id:'check', icon:'🔍', label:'My Result'},
+  ];
+  const navs = isAdmin?adminNavs:studentNavs;
+
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = '<div class="nav-section">Menu</div>';
+  navs.forEach(n=>{
+    const btn = document.createElement('button');
+    btn.className='nav-item';
+    btn.dataset.view = n.id;
+    btn.innerHTML = `<span class="icon">${n.icon}</span>${n.label}` + (n.badge?`<span class="nav-badge" id="nb-${n.id}">${n.badge()}</span>`:'');
+    btn.onclick = ()=>switchView(n.id);
+    nav.appendChild(btn);
+  });
+
+  switchView(isAdmin?'dashboard':'check');
+  if (!isAdmin) {
+    // auto-fill student's roll
+    document.getElementById('checkRoll').value = currentUser.roll;
+    checkResult();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════════════════
+const VIEW_TITLES = {dashboard:'Dashboard',students:'Students',results:'All Results',check:'Check Result'};
+
+function switchView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===id));
+  document.getElementById('topTitle').textContent = VIEW_TITLES[id]||id;
+  if (id==='dashboard') renderDashboard();
+  if (id==='students')  renderStudents();
+  if (id==='results')   renderResults();
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const all = results.map(r=>({...r, calc:calcResult(r.marks)}));
+  const pass = all.filter(r=>r.calc.status==='Pass').length;
+  const fail = all.filter(r=>r.calc.status==='Fail').length;
+  const avg = all.length ? (all.reduce((s,r)=>s+parseFloat(r.calc.pct),0)/all.length).toFixed(1)+'%' : '0%';
+  document.getElementById('ds-students').textContent = students.length;
+  document.getElementById('ds-pass').textContent = pass;
+  document.getElementById('ds-fail').textContent = fail;
+  document.getElementById('ds-avg').textContent = avg;
+
+  const tb = document.getElementById('dashTable');
+  if (!all.length) { tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">No results yet</td></tr>'; return; }
+  tb.innerHTML = all.slice().reverse().slice(0,8).map(r=>{
+    const stu = students.find(s=>s.roll===r.roll)||{name:'Unknown',branch:'–'};
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:13px">${r.roll}</span></td>
+      <td><strong>${stu.name}</strong></td>
+      <td>${stu.branch}</td>
+      <td><strong style="font-family:'DM Mono',monospace">${r.calc.pct}%</strong></td>
+      <td><span class="grade-chip grade-${r.calc.grade}">${r.calc.grade}</span></td>
+      <td><span class="badge ${r.calc.status==='Pass'?'badge-pass':'badge-fail'}">${r.calc.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//  STUDENTS TABLE
+// ══════════════════════════════════════════════
+function renderStudents() {
+  const q = document.getElementById('stuSearch').value.toLowerCase();
+  const br = document.getElementById('stuBranch').value;
+  const filtered = students.filter(s=>
+    (!q || s.roll.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)) &&
+    (!br || s.branch===br)
+  );
+  const tb = document.getElementById('stuTable');
+  if (!filtered.length) { tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted)">No students found</td></tr>'; return; }
+  tb.innerHTML = filtered.map(s=>`<tr>
+    <td><span style="font-family:'DM Mono',monospace;font-size:13px">${s.roll}</span></td>
+    <td><strong>${s.name}</strong></td>
+    <td><span class="badge badge-pending">${s.branch}</span></td>
+    <td>Sem ${s.sem}</td>
+    <td style="color:var(--muted)">${s.email}</td>
+    <td>
+      <button class="btn btn-ghost btn-sm" onclick="deleteStudent('${s.roll}')">🗑 Delete</button>
+    </td>
+  </tr>`).join('');
+  const nb = document.getElementById('nb-students');
+  if (nb) nb.textContent = students.length;
+}
+
+// ══════════════════════════════════════════════
+//  RESULTS TABLE
+// ══════════════════════════════════════════════
+function renderResults() {
+  const q  = document.getElementById('resSearch').value.toLowerCase();
+  const sm = document.getElementById('resSem').value;
+  const st = document.getElementById('resStatus').value;
+  const filtered = results.filter(r=>{
+    const stu = students.find(s=>s.roll===r.roll)||{name:'',roll:r.roll};
+    const calc = calcResult(r.marks);
+    return (!q || r.roll.toLowerCase().includes(q)||stu.name.toLowerCase().includes(q)) &&
+           (!sm || r.sem===sm) &&
+           (!st || calc.status===st);
+  });
+  const tb = document.getElementById('resTable');
+  if (!filtered.length) { tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted)">No results found</td></tr>'; return; }
+  tb.innerHTML = filtered.map(r=>{
+    const stu = students.find(s=>s.roll===r.roll)||{name:'Unknown'};
+    const c = calcResult(r.marks);
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:13px">${r.roll}</span></td>
+      <td><strong>${stu.name}</strong></td>
+      <td>Sem ${r.sem}</td>
+      <td><strong style="font-family:'DM Mono',monospace">${c.pct}%</strong></td>
+      <td><span class="grade-chip grade-${c.grade}">${c.grade}</span></td>
+      <td><span class="badge ${c.status==='Pass'?'badge-pass':'badge-fail'}">${c.status}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="editResult('${r.roll}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteResult('${r.roll}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+  const nb = document.getElementById('nb-results');
+  if (nb) nb.textContent = results.length;
+}
+
+// ══════════════════════════════════════════════
+//  CHECK RESULT
+// ══════════════════════════════════════════════
+function checkResult() {
+  const roll = document.getElementById('checkRoll').value.trim().toUpperCase();
+  const stu = students.find(s=>s.roll.toUpperCase()===roll);
+  const res = results.find(r=>r.roll.toUpperCase()===roll);
+  if (!stu || !res) {
+    showToast('No result found for roll: '+roll,'error');
+    document.getElementById('resultCard').classList.remove('show');
+    return;
+  }
+  const c = calcResult(res.marks);
+  const initials = stu.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  document.getElementById('rc-avatar').textContent = initials;
+  document.getElementById('rc-name').textContent = stu.name;
+  document.getElementById('rc-meta').textContent = `${stu.roll} • ${stu.branch} • Semester ${res.sem} • ${res.year||''}`;
+  document.getElementById('rc-status').textContent = c.status;
+  document.getElementById('rc-status').className = 'badge '+(c.status==='Pass'?'badge-pass':'badge-fail');
+  document.getElementById('rc-total').textContent = c.total+'/'+c.max;
+  document.getElementById('rc-pct').textContent = c.pct+'%';
+  document.getElementById('rc-grade').textContent = c.grade;
+  document.getElementById('rc-div').textContent = c.division;
+
+  const subRows = SUBJECTS.map((sub,i)=>{
+    const m = res.marks[i]||0;
+    const pct = m;
+    const color = pct>=75?'var(--green)':pct>=50?'var(--accent)':pct>=40?'var(--amber)':'var(--red)';
+    return `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:10px 14px;font-size:13px">${sub}</td>
+      <td style="padding:10px 14px;font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:${color}">${m}</td>
+      <td style="padding:10px 14px;font-size:13px;color:var(--muted)">100</td>
+      <td style="padding:10px 14px;font-size:13px;font-weight:600">${pct}%</td>
+      <td style="padding:10px 14px;min-width:120px">
+        <div class="pct-bar-wrap"><div class="pct-bar" style="width:${pct}%;background:${color}"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rc-subjects').innerHTML = subRows;
+  document.getElementById('resultCard').classList.add('show');
+}
+
+// ══════════════════════════════════════════════
+//  ADD / EDIT STUDENT
+// ══════════════════════════════════════════════
+function openAddStudent() {
+  ['stu-roll','stu-name','stu-email'].forEach(id=>document.getElementById(id).value='');
+  openModal('modalStudent');
+}
+
+function saveStudent() {
+  const roll  = document.getElementById('stu-roll').value.trim().toUpperCase();
+  const name  = document.getElementById('stu-name').value.trim();
+  const branch= document.getElementById('stu-branch').value;
+  const sem   = document.getElementById('stu-sem').value;
+  const email = document.getElementById('stu-email').value.trim();
+  if (!roll||!name) { showToast('Roll No. and Name are required!','error'); return; }
+  if (students.find(s=>s.roll===roll)) { showToast('Roll No. already exists!','error'); return; }
+  students.push({roll, name, branch, sem, email});
+  closeModal('modalStudent');
+  showToast('Student added successfully!','success');
+  renderStudents();
+  renderDashboard();
+}
+
+function deleteStudent(roll) {
+  if (!confirm('Delete student '+roll+'?')) return;
+  students = students.filter(s=>s.roll!==roll);
+  results  = results.filter(r=>r.roll!==roll);
+  renderStudents(); renderResults(); renderDashboard();
+  showToast('Student deleted.','success');
+}
+
+// ══════════════════════════════════════════════
+//  ADD / EDIT RESULT
+// ══════════════════════════════════════════════
+function buildMarksGrid(marks) {
+  const mg = document.getElementById('marksGrid');
+  mg.innerHTML = SUBJECTS.map((s,i)=>`
+    <div class="marks-item">
+      <div class="marks-label">${s}</div>
+      <input class="marks-input" type="number" min="0" max="100" id="m-${i}" value="${marks?marks[i]:''}" placeholder="0-100" oninput="liveCalc()"/>
+    </div>`).join('');
+}
+
+function liveCalc() {
+  const marks = SUBJECTS.map((_,i)=>parseInt(document.getElementById('m-'+i).value)||0);
+  const c = calcResult(marks);
+  document.getElementById('calcPreview').style.display='block';
+  document.getElementById('prev-total').textContent = c.total+'/'+c.max;
+  document.getElementById('prev-pct').textContent = c.pct+'%';
+  document.getElementById('prev-grade').textContent = c.grade;
+  document.getElementById('prev-status').textContent = c.status;
+  document.getElementById('prev-status').style.color = c.status==='Pass'?'var(--green)':'var(--red)';
+}
+
+function autoFillStudent() {
+  const roll = document.getElementById('res-roll').value.trim().toUpperCase();
+  const stu = students.find(s=>s.roll.toUpperCase()===roll);
+  document.getElementById('res-name').value = stu?stu.name:'';
+}
+
+function openAddResult() {
+  editingResultRoll = null;
+  document.getElementById('modalResultTitle').textContent = 'Add Result';
+  ['res-roll','res-name','res-year'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('res-roll').readOnly = false;
+  document.getElementById('calcPreview').style.display='none';
+  buildMarksGrid(null);
+  openModal('modalResult');
+}
+
+function editResult(roll) {
+  const r = results.find(x=>x.roll===roll);
+  if (!r) return;
+  editingResultRoll = roll;
+  document.getElementById('modalResultTitle').textContent = 'Edit Result';
+  document.getElementById('res-roll').value = roll;
+  document.getElementById('res-roll').readOnly = true;
+  autoFillStudent();
+  document.getElementById('res-sem').value = r.sem;
+  document.getElementById('res-year').value = r.year||'';
+  buildMarksGrid(r.marks);
+  liveCalc();
+  openModal('modalResult');
+}
+
+function saveResult() {
+  const roll = document.getElementById('res-roll').value.trim().toUpperCase();
+  const sem  = document.getElementById('res-sem').value;
+  const year = document.getElementById('res-year').value.trim();
+  const marks = SUBJECTS.map((_,i)=>{
+    const v = parseInt(document.getElementById('m-'+i).value);
+    return isNaN(v)?0:Math.min(100,Math.max(0,v));
+  });
+  if (!roll) { showToast('Roll number is required!','error'); return; }
+  if (!students.find(s=>s.roll===roll)) { showToast('Student not found! Add student first.','error'); return; }
+
+  if (editingResultRoll) {
+    const idx = results.findIndex(r=>r.roll===editingResultRoll);
+    if (idx>-1) results[idx] = {roll, sem, year, marks};
+    showToast('Result updated!','success');
+  } else {
+    if (results.find(r=>r.roll===roll&&r.sem===sem)) { showToast('Result for this semester already exists!','error'); return; }
+    results.push({roll, sem, year, marks});
+    showToast('Result added successfully!','success');
+  }
+  closeModal('modalResult');
+  renderResults(); renderDashboard();
+  const nb2 = document.getElementById('nb-results');
+  if (nb2) nb2.textContent = results.length;
+}
+
+function deleteResult(roll) {
+  if (!confirm('Delete result for '+roll+'?')) return;
+  results = results.filter(r=>r.roll!==roll);
+  renderResults(); renderDashboard();
+  showToast('Result deleted.','success');
+}
+
+// ══════════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = type==='success'?'✅':'❌';
+  t.className = `toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// Enter key on login
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>
